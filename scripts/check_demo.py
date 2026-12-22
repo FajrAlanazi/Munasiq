@@ -1,6 +1,6 @@
 """Clicks through the static build the way a GitHub Pages visitor would. Build it first:
 
-    cd frontend && VITE_STATIC=1 BASE_PATH=/Munassiq-System/ npm run build
+    cd frontend && VITE_STATIC=1 BASE_PATH=/Munasiq/ npm run build
 """
 import io
 import re
@@ -14,7 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "frontend" / "dist"
-BASE = "/Munassiq-System/"
+BASE = "/Munasiq/"
 
 
 class Pages(SimpleHTTPRequestHandler):

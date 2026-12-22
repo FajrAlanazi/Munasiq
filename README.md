@@ -6,7 +6,7 @@ It runs with no API keys. Start it and you get a seeded project that is already 
 
 ## Live interactive demo
 
-### ➜ [fajralanazi.github.io/Munassiq-System](https://fajralanazi.github.io/Munassiq-System/)
+### ➜ [fajralanazi.github.io/Munasiq](https://fajralanazi.github.io/Munasiq/)
 
 Nothing to install and no sign-up. The link is a working simulation that runs entirely in your browser: filter the KPIs, finish a task from its one-click link and watch the numbers move, sit through the demo call and get minutes out of it, chat with the agent, and download a real Word report.
 
@@ -29,8 +29,8 @@ Nothing you type in the demo is sent to a server, with one exception: if you swi
 You need Python 3.12+ and Node 22+.
 
 ```bash
-git clone https://github.com/FajrAlanazi/Munassiq-System.git
-cd Munassiq-System
+git clone https://github.com/FajrAlanazi/Munasiq.git
+cd Munasiq
 
 python3 -m venv .venv
 .venv/bin/pip install -r backend/requirements.txt
@@ -285,7 +285,7 @@ They cover replayed, expired and reassigned links, refused tool calls, injection
 The live demo has its own check, which clicks through the static build the way a visitor would (needs Playwright):
 
 ```bash
-(cd frontend && VITE_STATIC=1 BASE_PATH=/Munassiq-System/ npm run build)
+(cd frontend && VITE_STATIC=1 BASE_PATH=/Munasiq/ npm run build)
 python scripts/check_demo.py
 ```
 
