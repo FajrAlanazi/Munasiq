@@ -11,7 +11,7 @@ const PROMPTS = {
 }
 
 export function Agent() {
-  return <Card className="mx-auto h-[calc(100vh-10.5rem)] min-h-96 max-w-4xl"><ChatPanel /></Card>
+  return <Card className="mx-auto h-[calc(100dvh-10.5rem)] min-h-[26rem] max-lg:h-[calc(100dvh-17rem)] max-sm:h-[calc(100dvh-20rem)] max-w-4xl"><ChatPanel /></Card>
 }
 
 export function ChatPanel() {

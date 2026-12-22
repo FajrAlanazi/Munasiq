@@ -62,14 +62,22 @@
   h1, h2, h3 { text-wrap: balance; }
 }
 
+/* fingers need more room than a mouse. Covers phones, and tablets even in landscape */
+@media (width < 64rem), (pointer: coarse) {
+  @layer base {
+    button, select, summary, input:not([type='radio'], [type='checkbox']), nav a, label:has(> [type='checkbox']) { min-height: 44px; }
+    button { min-width: 44px; }
+  }
+}
+
 @layer components {
   .card { @apply rounded-xl border border-line bg-card; }
   .btn { @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-card px-3 font-medium whitespace-nowrap text-ink transition-colors hover:bg-sunken disabled:opacity-50; }
   .btn-primary { @apply border-transparent bg-primary text-on-primary hover:bg-primary hover:opacity-90; }
   .field { @apply h-9 w-full rounded-lg border border-line bg-card px-3 text-ink placeholder:text-muted; }
   textarea.field { @apply h-auto py-2; }
-  .th { @apply px-3 py-2 text-start text-[13px] font-medium text-soft; }
-  .td { @apply border-t border-line px-3 py-2.5 align-middle; }
+  .th { @apply px-3 py-2 max-xl:px-2 text-start text-[13px] font-medium text-soft; }
+  .td { @apply border-t border-line px-3 py-2.5 max-xl:px-2 align-middle; }
 }
 
 @media print {

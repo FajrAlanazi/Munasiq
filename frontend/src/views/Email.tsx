@@ -1,4 +1,4 @@
-import { ExternalLink, FileDown, KeyRound, Send } from 'lucide-react'
+import { ArrowLeft, ExternalLink, FileDown, KeyRound, Send } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, Card, State, icon, type Tone } from '../components/ui'
 import { api, download, toUrl, type Directory, type Email, type Report } from '../lib/api'
@@ -21,7 +21,7 @@ export function EmailCenter() {
   return (
     <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_340px]">
       <Card className="overflow-hidden">
-        <div role="tablist" className="flex gap-1 border-b border-line px-3 pt-2">
+        <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2">
           {tabs.map(([id, key, n]) => (
             <button key={id} role="tab" aria-selected={box === id} onClick={() => { setBox(id); setOpenId(null) }}
               className={`-mb-px border-b-2 px-3 py-2.5 ${box === id ? 'border-good font-medium text-ink' : 'border-transparent text-soft hover:text-ink'}`}>
@@ -31,10 +31,10 @@ export function EmailCenter() {
         </div>
         {box === 'reports' ? <Reports /> : !mail ? <p className="p-6 text-soft">{t('emptyMail')}</p> : (
           <div className="grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <ul className="max-h-[70vh] overflow-y-auto border-line max-md:border-b md:border-e">
+            <ul className={`max-h-[70vh] overflow-y-auto border-line md:border-e ${openId ? 'max-md:hidden' : ''}`}>
               {list.map((e) => (
                 <li key={e.id} className="border-b border-line last:border-0">
-                  <button onClick={() => setOpenId(e.id)} aria-current={e.id === mail.id} className={`grid w-full gap-1 px-4 py-3 text-start ${e.id === mail.id ? 'bg-sunken' : 'hover:bg-sunken'}`}>
+                  <button onClick={() => setOpenId(e.id)} aria-current={e.id === mail.id} className={`grid w-full gap-1 px-4 py-3 text-start ${e.id === mail.id ? 'md:bg-sunken' : 'hover:bg-sunken'}`}>
                     <span className="flex justify-between gap-3"><span className="truncate font-medium">{pick(e, 'name')}</span><span className="shrink-0 text-[13px] text-muted">{fmtTime(lang, e.created_at)}</span></span>
                     <span className="truncate">{pick(e, 'subject')}</span>
                     <span className="text-[13px] text-soft">{kind(e.kind)}</span>
@@ -42,7 +42,11 @@ export function EmailCenter() {
                 </li>
               ))}
             </ul>
-            <Reader key={mail.id} mail={mail} label={kind(mail.kind)} />
+            {/* a phone shows the list or the message, not both */}
+            <div className={`min-w-0 ${openId ? '' : 'max-md:hidden'}`}>
+              <button className="btn mx-5 mt-4 md:hidden" onClick={() => setOpenId(null)}><ArrowLeft {...icon} className="flip" />{t('back')}</button>
+              <Reader key={mail.id} mail={mail} label={kind(mail.kind)} />
+            </div>
           </div>
         )}
       </Card>
@@ -127,19 +131,19 @@ function Compose({ onSent }: { onSent: () => void }) {
 
   return (
     <Card title={t('compose')}>
-      <form onSubmit={send} className="grid gap-4 px-5 pb-5">
+      <form onSubmit={send} className="grid gap-4 px-5 pb-5 md:grid-cols-2 2xl:grid-cols-1">
         <label className="grid gap-1.5"><span className="font-medium">{t('to')}</span>
           <select className="field" value={to} onChange={(e) => setTo(e.target.value)}>{data?.members.map((m) => <option key={m.id} value={m.id}>{pick(m, 'name')} ({pick(m, 'role')})</option>)}</select></label>
         <label className="grid gap-1.5"><span className="font-medium">{t('kind')}</span>
           <select className="field" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>
             {(['nudge', 'blocker_followup', 'message'] as const).map((k) => <option key={k} value={k}>{t(`k_${k}`)}</option>)}</select></label>
-        {kind !== 'message' && <label className="grid gap-1.5"><span className="font-medium">{t('task')}</span>
+        {kind !== 'message' && <label className="col-span-full grid gap-1.5"><span className="font-medium">{t('task')}</span>
           <select className="field" value={taskId} disabled={!theirs.length} onChange={(e) => setTask(e.target.value)}>
             {theirs.length ? theirs.map((x) => <option key={x.id} value={x.id}>{x.code} {pick(x, 'title')}</option>) : <option value="">{t('noOpen')}</option>}</select></label>}
-        <label className="grid gap-1.5"><span className="font-medium">{t('note')}</span>
+        <label className="col-span-full grid gap-1.5"><span className="font-medium">{t('note')}</span>
           <textarea className="field" dir={note ? 'auto' : undefined} rows={4} maxLength={300} required={kind === 'message'} value={note} onChange={(e) => setNote(e.target.value)} />
           <span className="text-[13px] text-soft">{t(kind === 'message' ? 'messageHint' : 'noteHint')}</span></label>
-        <button className="btn btn-primary" disabled={busy || (kind !== 'message' && !taskId)}><Send {...icon} className="flip" />{t('sendEmail')}</button>
+        <button className="btn btn-primary col-span-full" disabled={busy || (kind !== 'message' && !taskId)}><Send {...icon} className="flip" />{t('sendEmail')}</button>
       </form>
     </Card>
   )

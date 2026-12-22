@@ -17,6 +17,7 @@ const dict = {
   viewer: ['مطّلع', 'Viewer'],
   signOut: ['تسجيل الخروج', 'Sign out'],
   menu: ['القائمة', 'Menu'],
+  back: ['رجوع', 'Back'],
   close: ['إغلاق', 'Close'],
   exportWord: ['تصدير وورد', 'Export Word (.docx)'],
   scan: ['فحص وتنبيه', 'Scan and nudge'],

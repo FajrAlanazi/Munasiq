@@ -14,30 +14,30 @@ export function Overview() {
       <Slicers project={data?.project} />
       {!data ? <State error={error} /> : <>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{data.kpis.map((k) => <KpiCard key={k.key} kpi={k} />)}</div>
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <TrendCard data={data} />
-          <WorkloadCard data={data} />
-        </div>
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
-          <Milestones tasks={data.tasks} />
-          <BreakdownCard data={data} />
+        {/* one grid, so a tablet can pair workload with the donut and give the table the full width */}
+        <div className="grid gap-4 md:grid-cols-20">
+          <TrendCard data={data} className="md:col-span-20 xl:col-span-12" />
+          <WorkloadCard data={data} className="md:col-span-11 xl:col-span-8" />
+          <BreakdownCard data={data} className="md:col-span-9 xl:order-last xl:col-span-5" />
+          <Milestones tasks={data.tasks} className="md:col-span-20 xl:col-span-15" />
         </div>
       </>}
     </div>
   )
 }
 
-function TrendCard({ data }: { data: Data }) {
+type CardProps = { data: Data; className: string }
+function TrendCard({ data, className }: CardProps) {
   const { t } = useApp()
-  return <Card title={t('trend')}><Trend data={data.trend} /></Card>
+  return <Card className={className} title={t('trend')}><Trend data={data.trend} /></Card>
 }
-function WorkloadCard({ data }: { data: Data }) {
+function WorkloadCard({ data, className }: CardProps) {
   const { t } = useApp()
-  return <Card title={t('workload')} sub={t('workloadSub')}><Workload data={data.workload} /></Card>
+  return <Card className={className} title={t('workload')} sub={t('workloadSub')}><Workload data={data.workload} /></Card>
 }
-function BreakdownCard({ data }: { data: Data }) {
+function BreakdownCard({ data, className }: CardProps) {
   const { t } = useApp()
-  return <Card title={t('breakdown')}><Donut data={data.breakdown} /></Card>
+  return <Card className={className} title={t('breakdown')}><Donut data={data.breakdown} /></Card>
 }
 
 function Slicers({ project }: { project?: Data['project'] }) {
@@ -45,7 +45,7 @@ function Slicers({ project }: { project?: Data['project'] }) {
   const { data } = useLoad<Directory>('/directory')
   const active = Object.values(slice).some(Boolean)
   const select = (key: keyof Slice, label: string, all: string, options: [string, string][]) => (
-    <label className="grid min-w-36 grow gap-1 text-[13px] text-soft sm:grow-0 sm:basis-44">{label}
+    <label className="grid min-w-0 gap-1 text-[13px] text-soft xl:w-44">{label}
       <select className="field text-[14px]" value={slice[key]} onChange={(e) => setSlice({ ...slice, [key]: e.target.value })}>
         <option value="">{all}</option>
         {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -53,8 +53,8 @@ function Slicers({ project }: { project?: Data['project'] }) {
     </label>
   )
   return (
-    <div className="card flex flex-wrap items-end gap-3 px-5 py-4">
-      <div className="me-auto min-w-56 self-center">
+    <div className="card grid grid-cols-2 items-end gap-3 px-5 py-4 md:grid-cols-4 xl:flex">
+      <div className="col-span-full self-center xl:me-auto">
         <div className="text-[15px] font-semibold">{project && pick(project, 'name')}</div>
         <div className="text-[13px] text-soft">{project && pick(project, 'client')}</div>
       </div>
@@ -98,22 +98,48 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
 }
 
 const slaTone = (task: Task) => (task.status === 'done' ? '' : task.days_left < 0 ? 'bg-bad-bg text-bad-ink' : task.days_left <= 3 ? 'bg-warn-bg text-warn-ink' : 'bg-good-bg text-good-ink')
+function Progress({ task, wide }: { task: Task; wide?: boolean }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className={`h-1.5 overflow-hidden rounded-full bg-sunken ${wide ? 'grow' : 'w-20 max-xl:w-12'}`}><div className={`h-full rounded-full ${task.risk === 'high' ? 'bg-bad' : 'bg-good'}`} style={{ width: `${task.progress}%` }} /></div>
+      <bdi dir="ltr">{task.progress}%</bdi>
+    </div>
+  )
+}
 const RANK = { high: 0, medium: 1, low: 2, none: 3 }
 
-function Milestones({ tasks }: { tasks: Task[] }) {
+function Milestones({ tasks, className }: { tasks: Task[]; className: string }) {
   const { t, pick, lang, role, fail, refresh } = useApp()
   const [openOnly, setOpenOnly] = useState(true)
   const [all, setAll] = useState(false)
   const shown = tasks.filter((x) => !openOnly || x.status !== 'done').sort((a, b) => RANK[a.risk] - RANK[b.risk] || a.days_left - b.days_left)
   const reason = (x: Task) => ({ overdue: t('overdue'), blocked: t('blockedReason'), dependency_blocked: t('dependency_blocked'), behind_plan: t('behind_plan'), due_soon: t('due_soon') })[x.reason]
+  const rows = all ? shown : shown.slice(0, 6)
+  const riskCell = (x: Task) => (
+    <>
+      <RiskBadge task={x} />
+      {x.status === 'blocked' && role === 'coordinator'
+        ? <button className="btn h-7 px-2 text-[13px]" onClick={() => api(`/tasks/${x.id}/unblock`, {}).then(refresh, fail)}>{t('unblock')}</button>
+        : <span className="text-[13px] text-soft">{reason(x)}</span>}
+    </>
+  )
   return (
-    <Card title={t('milestones')} aside={
+    <Card className={className} title={t('milestones')} aside={
       <label className="flex cursor-pointer items-center gap-2 text-soft"><input type="checkbox" className="size-4 accent-good" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />{t('openOnly')}</label>}>
       {!shown.length ? <p className="px-5 pb-6 text-soft">{t('noMatch')}</p> : (
-        <div className="overflow-x-auto px-2 pb-2">
-          <table className="w-full min-w-[820px] border-collapse">
+        <div className="px-2 pb-2">
+          <ul className="md:hidden">{rows.map((x) => (
+            <li key={x.id} className="grid gap-2 border-t border-line px-3 py-3.5">
+              <div className="flex items-start justify-between gap-3">
+                <div><div className="font-medium">{pick(x, 'title')}</div><div className="text-[13px] text-soft"><bdi>{x.code}</bdi>{lang === 'ar' ? '، ' : ', '}{pick(x, 'name')}</div></div>
+                {x.status !== 'done' && <span className={`shrink-0 rounded-md px-2 py-0.5 text-[13px] font-medium ${slaTone(x)}`}>{fmtLeft(lang, x.days_left)}</span>}
+              </div>
+              <Progress task={x} wide />
+              <div className="flex flex-wrap items-center gap-2"><StatusBadge status={x.status} />{riskCell(x)}</div>
+            </li>))}</ul>
+          <table className="w-full border-collapse max-md:hidden">
             <thead><tr>{(['task', 'owner', 'due', 'sla', 'progress', 'status', 'risk'] as const).map((k) => <th key={k} className="th">{t(k)}</th>)}</tr></thead>
-            <tbody>{(all ? shown : shown.slice(0, 6)).map((x) => (
+            <tbody>{rows.map((x) => (
               <tr key={x.id}>
                 <td className="td">
                   <div className="font-medium">{pick(x, 'title')}</div>
@@ -122,16 +148,9 @@ function Milestones({ tasks }: { tasks: Task[] }) {
                 <td className="td whitespace-nowrap">{pick(x, 'name')}</td>
                 <td className="td whitespace-nowrap">{fmtDay(lang, x.due_date)}</td>
                 <td className={`td whitespace-nowrap ${slaTone(x)}`}>{x.status === 'done' ? '-' : fmtLeft(lang, x.days_left)}</td>
-                <td className="td"><div className="flex items-center gap-2.5">
-                  <div className="h-1.5 w-20 overflow-hidden rounded-full bg-sunken"><div className={`h-full rounded-full ${x.risk === 'high' ? 'bg-bad' : 'bg-good'}`} style={{ width: `${x.progress}%` }} /></div>
-                  <bdi dir="ltr">{x.progress}%</bdi></div></td>
+                <td className="td"><Progress task={x} /></td>
                 <td className="td"><StatusBadge status={x.status} /></td>
-                <td className="td">
-                  <div className="flex items-center gap-2"><RiskBadge task={x} />
-                    {x.status === 'blocked' && role === 'coordinator'
-                      ? <button className="btn h-7 px-2 text-[13px]" onClick={() => api(`/tasks/${x.id}/unblock`, {}).then(refresh, fail)}>{t('unblock')}</button>
-                      : <span className="text-[13px] text-soft">{reason(x)}</span>}
-                  </div></td>
+                <td className="td"><div className="flex items-center gap-2 max-xl:flex-wrap">{riskCell(x)}</div></td>
               </tr>))}</tbody>
           </table>
           {shown.length > 6 && <button className="btn m-3" onClick={() => setAll(!all)}>{all ? t('showLess') : `${t('showAll')} (${shown.length})`}</button>}

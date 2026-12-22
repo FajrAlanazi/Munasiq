@@ -135,6 +135,13 @@ There are three ready-made reports (weekly summary, risk audit, team workload) a
 
 Every tool call, refused action, link event, sign-in and task change. The strip on top says whether the log is still intact. The filters narrow it to warnings or to agent activity.
 
+### Phone and tablet
+
+![Phone](docs/screenshots/12-phone.png)
+![Tablet](docs/screenshots/13-tablet.png)
+
+Below laptop width the sidebar becomes a tab bar you can swipe, tables turn into lists on a phone, and buttons are at least 44px tall. `scripts/check_responsive.py` measures every screen at 390, 820 and 1440 pixels in both languages.
+
 ## How it fits together
 
 ```mermaid
@@ -287,6 +294,7 @@ The live demo has its own check, which clicks through the static build the way a
 ```bash
 (cd frontend && VITE_STATIC=1 BASE_PATH=/Munasiq/ npm run build)
 python scripts/check_demo.py
+python scripts/check_responsive.py
 ```
 
 ## Going live
