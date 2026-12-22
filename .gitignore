@@ -1,0 +1,12 @@
+.claude/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+node_modules/
+frontend/dist/
+.mypy_cache/
+.ruff_cache/
+*.mp4
+recording/

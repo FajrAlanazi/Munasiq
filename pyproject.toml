@@ -1,0 +1,27 @@
+[tool.mypy]
+files = ["backend/app"]
+mypy_path = "backend"
+explicit_package_bases = true
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "docx.*"
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 130
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S"]
+# E501: Arabic and English copy sits side by side, wrapping it makes pairs harder to check
+ignore = ["UP017", "SIM108", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/app/services/kpi_service.py" = ["S608"]
+"backend/tests/*" = ["S", "E402"]
+"scripts/*" = ["E402", "S"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
