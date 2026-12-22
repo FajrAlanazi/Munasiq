@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "author": "Fajr Atif Alanazi",
-  "license": "MIT",
+  "license": "SEE LICENSE IN ../LICENSE",
   "type": "module",
   "scripts": {
     "dev": "vite",

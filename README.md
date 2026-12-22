@@ -334,4 +334,5 @@ Three headers are required:
 
 Designed and built by **Fajr Atif Alanazi (فجر عاطف العنزي)**, [github.com/FajrAlanazi](https://github.com/FajrAlanazi).
 
-Released under the [MIT License](LICENSE). Copyright (c) 2026 Fajr Atif Alanazi.
+Copyright (c) 2026 Fajr Atif Alanazi (فجر عاطف العنزي). All Rights Reserved.
+This codebase is shared for viewing and portfolio evaluation purposes only. Any copying, modification, deployment, or commercial use requires prior permission from the author. For inquiries, licensing, or collaboration, please contact Fajr Atif Alanazi directly via GitHub (https://github.com/FajrAlanazi) or LinkedIn.
