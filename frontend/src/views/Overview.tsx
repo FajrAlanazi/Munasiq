@@ -101,7 +101,7 @@ const slaTone = (task: Task) => (task.status === 'done' ? '' : task.days_left < 
 function Progress({ task, wide }: { task: Task; wide?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className={`h-1.5 overflow-hidden rounded-full bg-sunken ${wide ? 'grow' : 'w-20 max-xl:w-12'}`}><div className={`h-full rounded-full ${task.risk === 'high' ? 'bg-bad' : 'bg-good'}`} style={{ width: `${task.progress}%` }} /></div>
+      <div className={`h-1.5 overflow-hidden rounded-full bg-sunken ${wide ? 'grow' : 'w-20 max-2xl:w-12'}`}><div className={`h-full rounded-full ${task.risk === 'high' ? 'bg-bad' : 'bg-good'}`} style={{ width: `${task.progress}%` }} /></div>
       <bdi dir="ltr">{task.progress}%</bdi>
     </div>
   )
@@ -149,8 +149,8 @@ function Milestones({ tasks, className }: { tasks: Task[]; className: string }) 
                 <td className="td whitespace-nowrap">{fmtDay(lang, x.due_date)}</td>
                 <td className={`td whitespace-nowrap ${slaTone(x)}`}>{x.status === 'done' ? '-' : fmtLeft(lang, x.days_left)}</td>
                 <td className="td"><Progress task={x} /></td>
-                <td className="td"><StatusBadge status={x.status} /></td>
-                <td className="td"><div className="flex items-center gap-2 max-xl:flex-wrap">{riskCell(x)}</div></td>
+                <td className="td md:max-xl:text-nowrap"><StatusBadge status={x.status} /></td>
+                <td className="td"><div className="flex items-center gap-x-2 gap-y-1 max-2xl:flex-wrap">{riskCell(x)}</div></td>
               </tr>))}</tbody>
           </table>
           {shown.length > 6 && <button className="btn m-3" onClick={() => setAll(!all)}>{all ? t('showLess') : `${t('showAll')} (${shown.length})`}</button>}
