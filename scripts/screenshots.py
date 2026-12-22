@@ -109,9 +109,6 @@ def main():
             wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
             if wide > 0:
                 problems.append(f"{path} overflows by {wide}px on a phone")
-        page.goto(BASE)
-        page.wait_for_selector("main table")
-        page.screenshot(path="/tmp/phone.png")
         browser.close()
     # the reload above is a spent link, so one 410 in the console is expected
     real = [x for x in problems if "410" not in x]

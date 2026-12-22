@@ -110,13 +110,13 @@ def main():
 
         page.get_by_role("link", name="Security and audit").click()
         expect(page.get_by_text("Chain intact")).to_be_visible()
-        expect(page.get_by_text("Injection blocked").first).to_be_visible()
+        expect(page.locator("table").get_by_text("Injection blocked").first).to_be_visible()
         page.goto(url + "team")
-        expect(page.get_by_text("PM-121")).to_be_visible()
+        expect(page.locator("table").get_by_text("PM-121")).to_be_visible()
         page.get_by_role("button", name="العربية").click()
         assert page.evaluate("document.documentElement.dir") == "rtl"
         page.get_by_role("button", name="إعادة العرض إلى البداية").click()
-        expect(page.get_by_text("PM-121")).to_have_count(0)
+        expect(page.locator("table").get_by_text("PM-121")).to_have_count(0)
         page.get_by_role("button", name="تسجيل الخروج").click()
         page.get_by_role("button", name="دخول تجريبي كمطّلع").click()
         expect(page.get_by_text("نسبة الإنجاز")).to_be_visible()
